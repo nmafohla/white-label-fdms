@@ -120,17 +120,65 @@ function Clients() {
 }
 
 function Invoices() {
+  const [showForm, setShowForm] = useState(false)
+  const [invoice, setInvoice] = useState({ client: 'Canlap Investments', amount: '', description: '' })
+  const [created, setCreated] = useState<{ id: string; qr: string } | null>(null)
+
+  const handleCreate = () => {
+    const id = `INV-${String(Date.now()).slice(-4)}`
+    const verification = Math.random().toString(36).slice(2, 10).toUpperCase()
+    setCreated({ id, qr: `https://fiscalise.hakili.online/verify/${id}?code=${verification}` })
+    setShowForm(false)
+  }
+
   return (
     <>
       <div className="page-header">
         <h1>Invoices</h1>
-        <button className="btn">+ New</button>
+        <button className="btn" onClick={() => setShowForm(true)}>+ New</button>
       </div>
+
+      {showForm && (
+        <div className="card" style={{ marginBottom: 16 }}>
+          <h3>New Invoice</h3>
+          <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
+            <select value={invoice.client} onChange={e => setInvoice({ ...invoice, client: e.target.value })} style={{ padding: 8, borderRadius: 6, background: '#111', color: '#fff', border: '1px solid #333' }}>
+              <option>Canlap Investments</option>
+              <option>Harare Supplies</option>
+              <option>Bulawayo Traders</option>
+            </select>
+            <input placeholder="Description" value={invoice.description} onChange={e => setInvoice({ ...invoice, description: e.target.value })} style={{ padding: 8, borderRadius: 6, background: '#111', color: '#fff', border: '1px solid #333' }} />
+            <input placeholder="Amount (USD)" type="number" value={invoice.amount} onChange={e => setInvoice({ ...invoice, amount: e.target.value })} style={{ padding: 8, borderRadius: 6, background: '#111', color: '#fff', border: '1px solid #333' }} />
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button className="btn" onClick={handleCreate}>Create & Fiscalise</button>
+              <button className="btn outline" onClick={() => setShowForm(false)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {created && (
+        <div className="card" style={{ marginBottom: 16, textAlign: 'center' }}>
+          <h3>{created.id} — Fiscalised</h3>
+          <p style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>Verification QR</p>
+          <img src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(created.qr)}`} alt="QR" style={{ margin: '12px auto', display: 'block' }} />
+          <p style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: 'var(--muted)' }}>{created.qr}</p>
+        </div>
+      )}
+
       <table>
         <thead>
           <tr><th>Invoice</th><th>Client</th><th>Amount</th><th>Status</th></tr>
         </thead>
         <tbody>
+          {created && (
+            <tr>
+              <td style={{ fontWeight: 500 }}>{created.id}</td>
+              <td>{invoice.client}</td>
+              <td>USD {invoice.amount || '0'}</td>
+              <td><span className="badge green">Fiscalised</span></td>
+            </tr>
+          )}
           <tr>
             <td style={{ fontWeight: 500 }}>INV-0011</td>
             <td>Canlap Investments</td>
@@ -150,23 +198,37 @@ function Invoices() {
 }
 
 function FiscalDay() {
+  const [open, setOpen] = useState(true)
+  const [showReport, setShowReport] = useState(false)
   return (
     <>
       <div className="page-header"><h1>Fiscal Day</h1></div>
       <div className="cards">
         <div className="card">
           <h3>Status</h3>
-          <div className="value" style={{ color: 'var(--green)' }}>Open</div>
+          <div className="value" style={{ color: open ? 'var(--green)' : 'var(--yellow)' }}>{open ? 'Open' : 'Closed'}</div>
         </div>
         <div className="card">
           <h3>Today</h3>
           <div className="value">14</div>
         </div>
+        <div className="card">
+          <h3>Total</h3>
+          <div className="value">$2,090</div>
+        </div>
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
-        <button className="btn">Close Day</button>
-        <button className="btn outline">Z-Report</button>
+        <button className="btn" onClick={() => setOpen(!open)}>{open ? 'Close Day' : 'Open Day'}</button>
+        <button className="btn outline" onClick={() => setShowReport(!showReport)}>Z-Report</button>
       </div>
+      {showReport && (
+        <div className="card" style={{ marginTop: 16 }}>
+          <h3>Z-Report — {new Date().toLocaleDateString()}</h3>
+          <p style={{ color: 'var(--muted)', marginTop: 8 }}>Invoices: 14</p>
+          <p style={{ color: 'var(--muted)' }}>Total: USD 2,090</p>
+          <p style={{ color: 'var(--muted)' }}>Status: {open ? 'Day still open' : 'Day closed'}</p>
+        </div>
+      )}
     </>
   )
 }
