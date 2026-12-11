@@ -31,6 +31,13 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <div className="logo">Fiscalise</div>
+        {activeClient && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>Viewing:</span>
+            <strong>{clients.find(c => c.id === activeClient)?.name}</strong>
+            <button className="btn outline" style={{ padding: '4px 10px', fontSize: '0.75rem' }} onClick={() => setActiveClient(null)}>Exit</button>
+          </div>
+        )}
       </header>
 
       <nav className="nav">
@@ -52,9 +59,9 @@ export default function App() {
       </nav>
 
       <main className="main">
-        {tab === 'dashboard' && <Dashboard />}
-        {tab === 'clients' && <Clients />}
-        {tab === 'invoices' && <Invoices />}
+        {tab === 'dashboard' && <Dashboard activeClient={activeClient} />}
+        {tab === 'clients' && <Clients clients={clients} onSelect={setActiveClient} />}
+        {tab === 'invoices' && <Invoices activeClient={activeClient} clients={clients} />}
         {tab === 'fiscal' && <FiscalDay />}
         {tab === 'devices' && <Devices />}
       </main>
@@ -62,7 +69,7 @@ export default function App() {
   )
 }
 
-function Dashboard() {
+function Dashboard({ activeClient }: { activeClient: string | null }) {
   return (
     <>
       <div className="page-header"><h1>Dashboard</h1></div>
@@ -88,12 +95,7 @@ function Dashboard() {
   )
 }
 
-function Clients() {
-  const clients = [
-    { name: 'Canlap Investments', tin: '2000123456', status: 'Active', invoices: 42 },
-    { name: 'Harare Supplies', tin: '2000987654', status: 'Active', invoices: 28 },
-    { name: 'Bulawayo Traders', tin: '2000555123', status: 'Pending', invoices: 0 },
-  ]
+function Clients({ clients, onSelect }: { clients: { id: string; name: string; tin: string; status: string; invoices: number }[]; onSelect: (id: string) => void }) {
   return (
     <>
       <div className="page-header">
@@ -102,15 +104,16 @@ function Clients() {
       </div>
       <table>
         <thead>
-          <tr><th>Client</th><th>TIN</th><th>Status</th><th>Invoices</th></tr>
+          <tr><th>Client</th><th>TIN</th><th>Status</th><th>Invoices</th><th></th></tr>
         </thead>
         <tbody>
           {clients.map(c => (
-            <tr key={c.tin}>
+            <tr key={c.id}>
               <td style={{ fontWeight: 500 }}>{c.name}</td>
               <td style={{ fontFamily: 'monospace', fontSize: '0.8rem' }}>{c.tin}</td>
               <td><span className={`badge ${c.status === 'Active' ? 'green' : 'yellow'}`}>{c.status}</span></td>
               <td>{c.invoices}</td>
+              <td><button className="btn outline" style={{ padding: '4px 10px', fontSize: '0.75rem' }} onClick={() => onSelect(c.id)}>Open</button></td>
             </tr>
           ))}
         </tbody>
@@ -119,7 +122,8 @@ function Clients() {
   )
 }
 
-function Invoices() {
+function Invoices({ activeClient, clients }: { activeClient: string | null; clients: { id: string; name: string }[] }) {
+  const clientName = activeClient ? clients.find(c => c.id === activeClient)?.name : null
   const [showForm, setShowForm] = useState(false)
   const [invoice, setInvoice] = useState({ client: 'Canlap Investments', amount: '', description: '' })
   const [created, setCreated] = useState<{ id: string; qr: string } | null>(null)
@@ -134,7 +138,7 @@ function Invoices() {
   return (
     <>
       <div className="page-header">
-        <h1>Invoices</h1>
+        <h1>Invoices{clientName ? ` — ${clientName}` : ''}</h1>
         <button className="btn" onClick={() => setShowForm(true)}>+ New</button>
       </div>
 
