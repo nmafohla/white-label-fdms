@@ -13,17 +13,15 @@ export default function App() {
       <div className="gate">
         <div className="gate-card">
           <h1>Fiscalise</h1>
-          <p>White-label ZIMRA FDMS Platform</p>
+          <p>White-label ZIMRA FDMS</p>
           <input
             type="password"
-            placeholder="Enter password"
+            placeholder="Password"
             value={pw}
             onChange={e => setPw(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && pw === PASSWORD && setAuthed(true)}
           />
-          <button onClick={() => pw === PASSWORD && setAuthed(true)}>
-            Continue
-          </button>
+          <button onClick={() => pw === PASSWORD && setAuthed(true)}>Continue</button>
         </div>
       </div>
     )
@@ -31,24 +29,27 @@ export default function App() {
 
   return (
     <div className="app">
-      <aside className="sidebar">
+      <header className="topbar">
         <div className="logo">Fiscalise</div>
+      </header>
+
+      <nav className="nav">
         <button className={tab === 'dashboard' ? 'active' : ''} onClick={() => setTab('dashboard')}>
-          <LayoutDashboard size={18} /> Dashboard
+          <LayoutDashboard size={16} /> Dashboard
         </button>
         <button className={tab === 'clients' ? 'active' : ''} onClick={() => setTab('clients')}>
-          <Users size={18} /> Clients
+          <Users size={16} /> Clients
         </button>
         <button className={tab === 'invoices' ? 'active' : ''} onClick={() => setTab('invoices')}>
-          <FileText size={18} /> Invoices
+          <FileText size={16} /> Invoices
         </button>
         <button className={tab === 'fiscal' ? 'active' : ''} onClick={() => setTab('fiscal')}>
-          <Calendar size={18} /> Fiscal Day
+          <Calendar size={16} /> Fiscal Day
         </button>
         <button className={tab === 'devices' ? 'active' : ''} onClick={() => setTab('devices')}>
-          <Cpu size={18} /> Virtual Devices
+          <Cpu size={16} /> Devices
         </button>
-      </aside>
+      </nav>
 
       <main className="main">
         {tab === 'dashboard' && <Dashboard />}
@@ -64,30 +65,25 @@ export default function App() {
 function Dashboard() {
   return (
     <>
-      <div className="page-header">
-        <h1>Consultancy Dashboard</h1>
-      </div>
+      <div className="page-header"><h1>Dashboard</h1></div>
       <div className="cards">
         <div className="card">
-          <h3><Users size={14} /> Clients</h3>
+          <h3><Users size={12} /> Clients</h3>
           <div className="value">12</div>
         </div>
         <div className="card">
-          <h3><FileText size={14} /> Invoices this month</h3>
+          <h3><FileText size={12} /> Invoices</h3>
           <div className="value">184</div>
         </div>
         <div className="card">
-          <h3><ShieldCheck size={14} /> Fiscalised</h3>
-          <div className="value" style={{ color: '#10b981' }}>100%</div>
+          <h3><ShieldCheck size={12} /> Fiscalised</h3>
+          <div className="value" style={{ color: 'var(--green)' }}>100%</div>
         </div>
         <div className="card">
-          <h3><Building2 size={14} /> Active devices</h3>
+          <h3><Building2 size={12} /> Devices</h3>
           <div className="value">12</div>
         </div>
       </div>
-      <p style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>
-        Multi-tenant white-label ZIMRA FDMS. Consultancies own the source and brand it for their clients.
-      </p>
     </>
   )
 }
@@ -102,22 +98,17 @@ function Clients() {
     <>
       <div className="page-header">
         <h1>Clients</h1>
-        <button className="btn">+ Add Client</button>
+        <button className="btn">+ Add</button>
       </div>
       <table>
         <thead>
-          <tr>
-            <th>Client</th>
-            <th>TIN</th>
-            <th>Status</th>
-            <th>Invoices</th>
-          </tr>
+          <tr><th>Client</th><th>TIN</th><th>Status</th><th>Invoices</th></tr>
         </thead>
         <tbody>
           {clients.map(c => (
             <tr key={c.tin}>
               <td style={{ fontWeight: 500 }}>{c.name}</td>
-              <td style={{ fontFamily: 'monospace', fontSize: '0.85rem' }}>{c.tin}</td>
+              <td style={{ fontFamily: 'monospace', fontSize: '0.8rem' }}>{c.tin}</td>
               <td><span className={`badge ${c.status === 'Active' ? 'green' : 'yellow'}`}>{c.status}</span></td>
               <td>{c.invoices}</td>
             </tr>
@@ -132,29 +123,24 @@ function Invoices() {
   return (
     <>
       <div className="page-header">
-        <h1>Recent Invoices</h1>
-        <button className="btn">+ New Invoice</button>
+        <h1>Invoices</h1>
+        <button className="btn">+ New</button>
       </div>
       <table>
         <thead>
-          <tr>
-            <th>Invoice</th>
-            <th>Client</th>
-            <th>Amount</th>
-            <th>Status</th>
-          </tr>
+          <tr><th>Invoice</th><th>Client</th><th>Amount</th><th>Status</th></tr>
         </thead>
         <tbody>
           <tr>
             <td style={{ fontWeight: 500 }}>INV-0011</td>
             <td>Canlap Investments</td>
-            <td>USD 1,250.00</td>
+            <td>USD 1,250</td>
             <td><span className="badge green">Fiscalised</span></td>
           </tr>
           <tr>
             <td style={{ fontWeight: 500 }}>INV-0010</td>
             <td>Harare Supplies</td>
-            <td>USD 840.00</td>
+            <td>USD 840</td>
             <td><span className="badge green">Fiscalised</span></td>
           </tr>
         </tbody>
@@ -166,26 +152,20 @@ function Invoices() {
 function FiscalDay() {
   return (
     <>
-      <div className="page-header">
-        <h1>Fiscal Day</h1>
-      </div>
+      <div className="page-header"><h1>Fiscal Day</h1></div>
       <div className="cards">
         <div className="card">
           <h3>Status</h3>
-          <div className="value" style={{ color: '#10b981' }}>Open</div>
+          <div className="value" style={{ color: 'var(--green)' }}>Open</div>
         </div>
         <div className="card">
-          <h3>Opened</h3>
-          <div className="value" style={{ fontSize: '1.1rem' }}>11 Dec 2026<br/>08:00</div>
-        </div>
-        <div className="card">
-          <h3>Invoices today</h3>
+          <h3>Today</h3>
           <div className="value">14</div>
         </div>
       </div>
-      <div style={{ display: 'flex', gap: 12 }}>
-        <button className="btn">Close Fiscal Day</button>
-        <button className="btn outline">View Z-Report</button>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button className="btn">Close Day</button>
+        <button className="btn outline">Z-Report</button>
       </div>
     </>
   )
@@ -196,34 +176,26 @@ function Devices() {
     <>
       <div className="page-header">
         <h1>Virtual Devices</h1>
-        <button className="btn">+ Request Device</button>
+        <button className="btn">+ Request</button>
       </div>
-      <div className="card" style={{ marginBottom: 24 }}>
-        <h3 style={{ marginBottom: 12 }}>How virtual devices work</h3>
-        <p style={{ color: 'var(--muted)', fontSize: '0.9rem', lineHeight: 1.5 }}>
-          Each client needs a ZIMRA virtual fiscal device. You can either enter credentials the client already has, or request a new device through this platform once ZIMRA test access is approved.
+      <div className="card" style={{ marginBottom: 16 }}>
+        <p style={{ color: 'var(--muted)', fontSize: '0.85rem', lineHeight: 1.5 }}>
+          Each client needs a ZIMRA virtual device. Enter credentials or request a new one once test access is approved.
         </p>
       </div>
       <table>
         <thead>
-          <tr>
-            <th>Client</th>
-            <th>Device ID</th>
-            <th>Serial</th>
-            <th>Status</th>
-          </tr>
+          <tr><th>Client</th><th>Device ID</th><th>Status</th></tr>
         </thead>
         <tbody>
           <tr>
             <td style={{ fontWeight: 500 }}>Canlap Investments</td>
-            <td style={{ fontFamily: 'monospace', fontSize: '0.85rem' }}>VFD-001234</td>
-            <td style={{ fontFamily: 'monospace', fontSize: '0.85rem' }}>SN-ABC123</td>
+            <td style={{ fontFamily: 'monospace', fontSize: '0.8rem' }}>VFD-001234</td>
             <td><span className="badge green">Active</span></td>
           </tr>
           <tr>
             <td style={{ fontWeight: 500 }}>Harare Supplies</td>
-            <td style={{ fontFamily: 'monospace', fontSize: '0.85rem' }}>—</td>
-            <td style={{ fontFamily: 'monospace', fontSize: '0.85rem' }}>—</td>
+            <td>—</td>
             <td><span className="badge yellow">Pending</span></td>
           </tr>
         </tbody>
