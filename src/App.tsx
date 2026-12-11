@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { Building2, FileText, Users, ShieldCheck, LayoutDashboard, Calendar } from 'lucide-react'
+import { Building2, FileText, Users, ShieldCheck, LayoutDashboard, Calendar, Cpu } from 'lucide-react'
 
 const PASSWORD = 'fiscalise'
 
 export default function App() {
   const [authed, setAuthed] = useState(false)
   const [pw, setPw] = useState('')
-  const [tab, setTab] = useState<'dashboard' | 'clients' | 'invoices' | 'fiscal'>('dashboard')
+  const [tab, setTab] = useState<'dashboard' | 'clients' | 'invoices' | 'fiscal' | 'devices'>('dashboard')
 
   if (!authed) {
     return (
@@ -45,6 +45,9 @@ export default function App() {
         <button className={tab === 'fiscal' ? 'active' : ''} onClick={() => setTab('fiscal')}>
           <Calendar size={18} /> Fiscal Day
         </button>
+        <button className={tab === 'devices' ? 'active' : ''} onClick={() => setTab('devices')}>
+          <Cpu size={18} /> Virtual Devices
+        </button>
       </aside>
 
       <main className="main">
@@ -52,6 +55,7 @@ export default function App() {
         {tab === 'clients' && <Clients />}
         {tab === 'invoices' && <Invoices />}
         {tab === 'fiscal' && <FiscalDay />}
+        {tab === 'devices' && <Devices />}
       </main>
     </div>
   )
@@ -183,6 +187,47 @@ function FiscalDay() {
         <button className="btn">Close Fiscal Day</button>
         <button className="btn outline">View Z-Report</button>
       </div>
+    </>
+  )
+}
+
+function Devices() {
+  return (
+    <>
+      <div className="page-header">
+        <h1>Virtual Devices</h1>
+        <button className="btn">+ Request Device</button>
+      </div>
+      <div className="card" style={{ marginBottom: 24 }}>
+        <h3 style={{ marginBottom: 12 }}>How virtual devices work</h3>
+        <p style={{ color: 'var(--muted)', fontSize: '0.9rem', lineHeight: 1.5 }}>
+          Each client needs a ZIMRA virtual fiscal device. You can either enter credentials the client already has, or request a new device through this platform once ZIMRA test access is approved.
+        </p>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Device ID</th>
+            <th>Serial</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style={{ fontWeight: 500 }}>Canlap Investments</td>
+            <td style={{ fontFamily: 'monospace', fontSize: '0.85rem' }}>VFD-001234</td>
+            <td style={{ fontFamily: 'monospace', fontSize: '0.85rem' }}>SN-ABC123</td>
+            <td><span className="badge green">Active</span></td>
+          </tr>
+          <tr>
+            <td style={{ fontWeight: 500 }}>Harare Supplies</td>
+            <td style={{ fontFamily: 'monospace', fontSize: '0.85rem' }}>—</td>
+            <td style={{ fontFamily: 'monospace', fontSize: '0.85rem' }}>—</td>
+            <td><span className="badge yellow">Pending</span></td>
+          </tr>
+        </tbody>
+      </table>
     </>
   )
 }
