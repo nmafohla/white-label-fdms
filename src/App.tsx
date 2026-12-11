@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ChangeEvent } from 'react'
 import { Building2, FileText, Users, ShieldCheck, LayoutDashboard, Calendar, Cpu } from 'lucide-react'
 
 const PASSWORD = 'fiscalise'
@@ -6,13 +6,14 @@ const PASSWORD = 'fiscalise'
 export default function App() {
   const [authed, setAuthed] = useState(false)
   const [pw, setPw] = useState('')
-  const [tab, setTab] = useState<'dashboard' | 'clients' | 'invoices' | 'fiscal' | 'devices'>('dashboard')
+  const [tab, setTab] = useState<'dashboard' | 'clients' | 'invoices' | 'fiscal' | 'devices' | 'settings'>('dashboard')
+  const [brand, setBrand] = useState({ name: 'ZimFiscal', color: '#6366f1', logo: '' })
 
   if (!authed) {
     return (
       <div className="gate">
         <div className="gate-card">
-          <h1>Fiscalise</h1>
+          <h1>ZimFiscal</h1>
           <p>White-label ZIMRA FDMS</p>
           <input
             type="password"
@@ -30,7 +31,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <div className="logo">Fiscalise</div>
+        <div className="logo" style={{ color: brand.color }}>{brand.logo ? <img src={brand.logo} alt="" style={{ height: 24, verticalAlign: 'middle', marginRight: 8 }} /> : null}{brand.name}</div>
         {activeClient && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>Viewing:</span>
@@ -64,6 +65,7 @@ export default function App() {
         {tab === 'invoices' && <Invoices activeClient={activeClient} clients={clients} />}
         {tab === 'fiscal' && <FiscalDay />}
         {tab === 'devices' && <Devices />}
+        {tab === 'settings' && <Settings brand={brand} setBrand={setBrand} />}
       </main>
     </div>
   )
@@ -266,7 +268,34 @@ function FiscalDay() {
   )
 }
 
-function Devices() {
+function Settings({ brand, setBrand }: { brand: { name: string; color: string; logo: string }; setBrand: (b: { name: string; color: string; logo: string }) => void }) {
+  const handleLogo = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => setBrand({ ...brand, logo: reader.result as string })
+    reader.readAsDataURL(file)
+  }
+  return (
+    <>
+      <div className="page-header"><h1>Branding</h1></div>
+      <div className="card" style={{ maxWidth: 400 }}>
+        <div style={{ display: 'grid', gap: 12 }}>
+          <label>Company name
+            <input value={brand.name} onChange={e => setBrand({ ...brand, name: e.target.value })} style={{ width: '100%', padding: 8, borderRadius: 6, background: '#111', color: '#fff', border: '1px solid #333', marginTop: 4 }} />
+          </label>
+          <label>Primary colour
+            <input type="color" value={brand.color} onChange={e => setBrand({ ...brand, color: e.target.value })} style={{ width: '100%', height: 40, marginTop: 4, border: 'none', background: 'transparent' }} />
+          </label>
+          <label>Logo
+            <input type="file" accept="image/*" onChange={handleLogo} style={{ marginTop: 4 }} />
+          </label>
+          {brand.logo && <img src={brand.logo} alt="Logo" style={{ height: 48, marginTop: 8 }} />}
+        </div>
+      </div>
+    </>
+  )
+}
   return (
     <>
       <div className="page-header">
