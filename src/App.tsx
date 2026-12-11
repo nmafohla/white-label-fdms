@@ -96,11 +96,40 @@ function Dashboard({ activeClient }: { activeClient: string | null }) {
 }
 
 function Clients({ clients, onSelect }: { clients: { id: string; name: string; tin: string; status: string; invoices: number }[]; onSelect: (id: string) => void }) {
+  const exportCSV = () => {
+    const header = 'Name,TIN,Status,Invoices'
+    const rows = clients.map(c => `${c.name},${c.tin},${c.status},${c.invoices}`).join('\n')
+    const blob = new Blob([header + '\n' + rows], { type: 'text/csv' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = 'clients.csv'
+    a.click()
+  }
+
+  const importCSV = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      const text = reader.result as string
+      const lines = text.split('\n').slice(1)
+      alert(`Imported ${lines.filter(l => l.trim()).length} rows (demo — not saved yet)`)
+    }
+    reader.readAsText(file)
+  }
+
   return (
     <>
       <div className="page-header">
         <h1>Clients</h1>
-        <button className="btn">+ Add</button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button className="btn outline" onClick={exportCSV}>Export CSV</button>
+          <label className="btn outline" style={{ cursor: 'pointer' }}>
+            Import CSV
+            <input type="file" accept=".csv" onChange={importCSV} style={{ display: 'none' }} />
+          </label>
+          <button className="btn">+ Add</button>
+        </div>
       </div>
       <table>
         <thead>
